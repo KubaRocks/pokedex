@@ -5,12 +5,20 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/KubaRocks/pokedexcli/internal/pokeapi"
 )
 
 type cliCommand struct {
 	name        string
 	description string
-	callback    func() error
+	callback    func(*config) error
+}
+
+type config struct {
+	pokeapiClient    pokeapi.Client
+	nextLocationsURL *string
+	prevLocationsURL *string
 }
 
 var commandMap map[string]cliCommand
@@ -27,6 +35,16 @@ func init() {
 			description: "Displays a help message",
 			callback:    commandHelp,
 		},
+		"map": {
+			name:        "map",
+			description: "Displays the names of 20 location areas in the Pokemon world",
+			callback:    commandMapNext,
+		},
+		"mapb": {
+			name:        "mapb",
+			description: "Displays the names of 20 previous location areas in the Pokemon world",
+			callback:    commandMapBack,
+		},
 	}
 }
 
@@ -34,7 +52,7 @@ func cleanInput(text string) []string {
 	return strings.Fields(strings.ToLower(text))
 }
 
-func startRepl() {
+func startRepl(cfg *config) {
 	scanner := bufio.NewScanner(os.Stdin)
 
 	for {
@@ -58,7 +76,7 @@ func startRepl() {
 			break
 		}
 
-		err := command.callback()
+		err := command.callback(cfg)
 
 		if err != nil {
 			fmt.Errorf("Command failed with error: %v", err)
@@ -70,5 +88,3 @@ func startRepl() {
 		fmt.Errorf("Scanner error: %v", err)
 	}
 }
-
-
