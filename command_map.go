@@ -4,11 +4,11 @@ import (
 	"fmt"
 )
 
-func commandMapNext(config *config) error {
+func commandMapNext(config *config, params []string) error {
 	return getLocations(config.nextLocationsURL, config)
 }
 
-func commandMapBack(config *config) error {
+func commandMapBack(config *config, params []string) error {
 	return getLocations(config.prevLocationsURL, config)
 }
 

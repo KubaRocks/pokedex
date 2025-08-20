@@ -12,7 +12,7 @@ import (
 type cliCommand struct {
 	name        string
 	description string
-	callback    func(*config) error
+	callback    func(cfg *config, params []string) error
 }
 
 type config struct {
@@ -37,13 +37,18 @@ func init() {
 		},
 		"map": {
 			name:        "map",
-			description: "Displays the names of 20 location areas in the Pokemon world",
+			description: "Get the next page of locations",
 			callback:    commandMapNext,
 		},
 		"mapb": {
 			name:        "mapb",
-			description: "Displays the names of 20 previous location areas in the Pokemon world",
+			description: "Get the previous page of locations",
 			callback:    commandMapBack,
+		},
+		"explore": {
+			name:        "explore <location_name>",
+			description: "Explore a location",
+			callback:    commandExplore,
 		},
 	}
 }
@@ -69,18 +74,18 @@ func startRepl(cfg *config) {
 			continue
 		}
 
-		command, ok := commandMap[input[0]]
+		command, exists := commandMap[input[0]]
 
-		if !ok {
-			fmt.Errorf("Unknown command")
-			break
+		if !exists {
+			fmt.Println("Unknown command")
+			continue
 		}
 
-		err := command.callback(cfg)
+		err := command.callback(cfg, input[1:])
 
 		if err != nil {
-			fmt.Errorf("Command failed with error: %v", err)
-			break
+			fmt.Printf("Command failed with error: %v\n", err)
+			continue
 		}
 	}
 
